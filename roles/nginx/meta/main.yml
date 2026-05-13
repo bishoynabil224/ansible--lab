@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: Senior_DevOps_Engineer
+  description: A reusable Nginx role for Ubuntu servers.
+  company: Digilence
+  license: MIT
+  min_ansible_version: "2.10"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - focal
+  categories:
+    - web
+dependencies: []

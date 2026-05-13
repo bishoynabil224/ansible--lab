@@ -1,0 +1,33 @@
+---
+- name: Configure Web Servers
+  hosts: webservers
+  become: true
+  roles:
+    - role: nginx
+      vars:
+        nginx_port: 8080  # Overriding the default 80
+- name: Configure DB Servers
+  hosts: dbservers
+  become: true
+  vars:
+    mysql_root_password: 'SecurePass123'
+    
+    mysql_users: []
+    mysql_databases: []
+
+  roles:
+    - role: geerlingguy.mysql
+
+  post_tasks:
+    - name: Manual Database and User Creation (Final Fix)
+      ansible.builtin.shell: |
+        mysql -u root -p'{{ mysql_root_password }}' -e "CREATE DATABASE IF NOT EXISTS appdb;"
+        mysql -u root -p'{{ mysql_root_password }}' -e "CREATE USER IF NOT EXISTS 'appuser'@'%' IDENTIFIED WITH caching_sha2_password BY 'AppPass123';"
+        mysql -u root -p'{{ mysql_root_password }}' -e "GRANT ALL PRIVILEGES ON appdb.* TO 'appuser'@'%';"
+        mysql -u root -p'{{ mysql_root_password }}' -e "FLUSH PRIVILEGES;"
+      register: db_setup
+      changed_when: "'Query OK' in db_setup.stdout"
+      
+      until: db_setup is success
+      retries: 3
+      delay: 5
